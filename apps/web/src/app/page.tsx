@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import type { Session } from "@supabase/supabase-js";
 
 type Item = { id: string; name: string; checked: boolean };
-type RecipeResponse = { recipe?: { title: string; servings: number; ingredients: {name:string;quantity:number;unit:string}[] }; error?: string };
+type RecipeResponse = { recipe?: { title: string; servings: number; ingredients: {name:string;quantity:number;unit:string}[] }; error?: string; source?: string };
 
 const stores = ["ALDI","Walmart","Publix","Costco","Target","Trader Joe's","Whole Foods"];
 
@@ -43,6 +43,7 @@ export default function Home() {
   const [servings,setServings] = useState(2);
   const [recipe,setRecipe] = useState<RecipeResponse["recipe"]>();
   const [recipeError,setRecipeError] = useState("");
+  const [recipeSource,setRecipeSource] = useState("");
   const [loading,setLoading] = useState(false);
   const completed = items.filter(i=>i.checked).length;
   const progress = useMemo(()=>items.length ? Math.round(completed/items.length*100) : 0,[items,completed]);
@@ -57,12 +58,12 @@ export default function Home() {
     setLoading(true); setRecipeError(""); setRecipe(undefined);
     try {
       const response = await fetch("/api/recipes", {
-        method:"POST",headers:{"Content-Type":"application/json"},
+        method:"POST",headers:{"Content-Type":"application/json",...(session?.access_token ? {Authorization:`Bearer ${session.access_token}`} : {})},
         body:JSON.stringify({dish,servings})
       });
       const data:RecipeResponse = await response.json();
       if (!response.ok || !data.recipe) throw new Error(data.error || "Unable to generate recipe.");
-      setRecipe(data.recipe);
+      setRecipe(data.recipe); setRecipeSource(data.source || "");
     } catch (e) { setRecipeError(e instanceof Error ? e.message : "Recipe request failed."); }
     finally { setLoading(false); }
   }
@@ -134,7 +135,7 @@ export default function Home() {
 
     {tab==="AI Meals" && <section className="panel">
       <h2>AI dish-to-shopping-list</h2>
-      <p className="muted">Search a dish and generate a measured ingredient list. The current starter catalogue is deterministic demo data.</p>
+      <p className="muted">Search a dish and generate a measured ingredient list. Starter recipes are available to everyone. Live AI is available to the signed-in project owner during testing.</p>
       <div className="grid2">
         <div><label className="small">Dish name</label><input value={dish} onChange={e=>setDish(e.target.value)} placeholder="e.g. Chicken tacos" /></div>
         <div><label className="small">Servings</label><select value={servings} onChange={e=>setServings(Number(e.target.value))}>{[1,2,4,6,8,10,12].map(n=><option value={n} key={n}>{n} servings</option>)}</select></div>
@@ -143,6 +144,7 @@ export default function Home() {
       {recipeError && <p role="alert" className="small">{recipeError}</p>}
       {recipe && <div style={{marginTop:18}}>
         <h3>{recipe.title} · {recipe.servings} servings</h3>
+        <p className="small">{recipeSource === "openai" ? "AI-generated estimate — review ingredients before shopping." : "Starter catalogue — estimated ingredients."}</p>
         <div className="list">{recipe.ingredients.map(i=><div className="item" key={i.name}><span>{i.name}</span><span className="muted">{i.quantity} {i.unit}</span></div>)}</div>
         <button className="primary" style={{marginTop:12}} onClick={addRecipe}>Add ingredients to grocery list</button>
       </div>}

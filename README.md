@@ -22,7 +22,7 @@ A production-oriented monorepo foundation for a subscription grocery planning pl
 3. Run the web app: `npm run dev:web`.
 4. Run the mobile app: `npm run dev:mobile`.
 
-The app is deliberately usable in demo mode without external credentials. Demo mode uses local sample data and deterministic recipe examples. It does not claim live retailer prices, inventory, checkout, or AI-generated results.
+The app is deliberately usable in demo mode without external credentials. Demo mode uses local sample data and deterministic recipe examples. Live recipes require a verified owner account, an OpenAI key, and the database quota migration. It does not claim live retailer prices, inventory, checkout, or AI-generated results.
 
 ## Database
 Apply SQL migrations in order using the Supabase SQL editor or Supabase CLI:
