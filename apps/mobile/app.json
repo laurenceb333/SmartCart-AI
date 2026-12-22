@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "SmartCart AI",
+    "slug": "smartcart-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {"supportsTablet": true, "bundleIdentifier": "com.example.smartcartai"},
+    "android": {"package": "com.example.smartcartai"}
+  }
+}
